@@ -37,13 +37,17 @@ void setup() {
   pinMode(tbtn1, INPUT);
   Serial.begin(115200);
 
+  segDisplay.setBrightness(segDisplayCurrentBright, segDisplayCurrentState); // for testing the displays (will add test stuff the the other kinds too)
+  segDisplay.showNumberDec(8888, false);
+  delay(1000);
+
 }
 
 void loop() {
 
   if(digitalRead(tbtn1) == HIGH) {
     
-    if ( !tbtn1State ) {
+    if ( !tbtn1State ) { // btn was pressed down 
     
       tbtn1Start = millis();
       tbtn1State = true;
@@ -51,16 +55,18 @@ void loop() {
     }
   }
   if(digitalRead(tbtn1) == LOW && tbtn1State && !tbtn1WasReleased){
-    if(millis() - tbtn1Start >= longPressTime) { //long press
+    if(millis() - tbtn1Start >= longPressTime) { // long press
       
-      if (segDispON) {segDispON = false;}
-      else if (!segDispON) {segDispON = true;}
+      if (segDisplayCurrentState) {segDisplayCurrentState = false;} // turn display on/off
+      else if (!segDisplayCurrentState) {segDisplayCurrentState = true;}
     }
     
     else if(millis() - tbtn1Start >= shortPressTime) { // short press
 
-      if(segBrightness < 7) { segBrightness++; }
-      else { segBrightness = 0; }
+      if(segDisplayCurrentBright < 7) { segDisplayCurrentBright++; } // cycle brightness
+      else { segDisplayCurrentBright = 0; }
+      segDisplayCurrentNum = segDisplayCurrentBright; //temp test
+
     }
 
     tbtn1State = false;
@@ -75,9 +81,10 @@ void loop() {
     segDisplay.setBrightness(segDisplayCurrentBright, segDisplayCurrentState);
     segDisplayLastBright = segDisplayCurrentBright;
   }
-  else if (segDisplayLastState != segDisplayCurrentState) { // check if there was a change of the display on/off state
+  if (segDisplayLastState != segDisplayCurrentState) { // check if there was a change of the display on/off state
     segDisplay.setBrightness(segDisplayCurrentBright, segDisplayCurrentState);
     segDisplayLastState = segDisplayCurrentState;
+    segDisplay.showNumberDec(segDisplayCurrentNum, false); // for refreshing the display
   }
   
 }
