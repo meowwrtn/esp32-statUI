@@ -57,7 +57,12 @@ NimBLERemoteCharacteristic* tempChr = nullptr;
 
 // iron
 bool isHeating = true;
+int minHeatingRange = 10;
 int ironTipTemp = 6969;
+bool isIronConnected = false;
+unsigned long lastHeatCheck = 0;
+int lastHeatTemp = 0;
+int heatCheckInt = 1000;
 
 // IO
 // btns
@@ -129,6 +134,8 @@ bool connectIron() {  // connects to iron
   return true;
 }
 
+
+
 void triggerBLEPairing() {
   if (!pairing) {
     pairing = true;
@@ -167,14 +174,39 @@ void fetchTemp(){
     NimBLEAttValue val = tempChr->readValue();
     if (val.size() >= 4) {
       float tip = (float)readLe32(val.data() + (usingBulk ? tipIndex * 4 : 0));
-      // Serial.printf("%.1f C\n", tip);
+      
       ironTipTemp = tip;
     }
   } else if (hasBLEAddr && !pairing && !doConnect && !(client && client->isConnected())) {
     if (!NimBLEDevice::getScan()->isScanning()) NimBLEDevice::getScan()->start(0, false);
   }
+  if (client && client->isConnected()) {
+    isIronConnected = true;
+  }
+  else {
+    isIronConnected = false;
+  }
 }
 
+void checkHeating(){
+  if(client && client->isConnected() && tempChr) {
+    if (millis() - lastHeatCheck >= heatCheckInt) {
+      int delta = ironTipTemp - lastHeatTemp; 
+      if (delta >= minHeatingRange ) {
+        isHeating = true;
+      }
+      else if(delta <= minHeatingRange) {
+        isHeating = false;
+      }
+      Serial.println(delta);
+      lastHeatCheck = millis();
+      lastHeatTemp = ironTipTemp;
+    }
+  }
+  else {
+    isHeating = false;
+  }
+}
 void setup() {
 
   pinMode(tbtn1, INPUT);
@@ -188,7 +220,7 @@ void setup() {
   segDisplay.showNumberDec(8888, false);
   delay(1000);
 
-}
+}// Serial.printf("%.1f C\n", tip);
 
 void loop() {
 
@@ -197,7 +229,8 @@ void loop() {
   tryConnect();
   fetchTemp();
   segDisplayCurrentNum = ironTipTemp;
-  
+  checkHeating();
+
 
   // Input (buttons)
   if(digitalRead(tbtn1) == HIGH) {
@@ -229,7 +262,7 @@ void loop() {
 
   // Display
   if (isHeating){
-    if (millis() - segDisplayLastRefresh >= segDisplayColAnimDur ) {
+    if (millis() - segDisplayLastRefresh >= syegDisplayColAnimDur ) {
       if(segDisplayCollon == 0b01000000) {
         segDisplayCollon = 0b00000000;
       }
