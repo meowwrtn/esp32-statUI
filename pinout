@@ -1,0 +1,18 @@
+// pinout 
+
+// OLED
+GND -> GND 
+VCC -> 3V3
+SCK -> D22 // the name may vary on your oled 
+SDA -> D22
+
+// 7SEG
+GND -> GND
+VCC -> 3V3
+DIO -> D18
+CLK -> D18
+
+// CAP BTN
+GND -> GND
+VCC -> 3V3
+I/O -> D4
