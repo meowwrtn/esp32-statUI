@@ -17,6 +17,9 @@ int tbtn1 = 4;
 
 // settings 
 int segBrightness = 2; // min 0 ; max 7
+int oledBrightnes = 100;
+
+int aminationScale;
 
 int shortPressTime = 10;
 int longPressTime = 500; 
@@ -24,7 +27,12 @@ int longPressTime = 500;
 // draw
 // 7seg
 int segDisplayCurrentNum;
-int segDisplayLastNum;
+int segDisplayLastNum; 
+
+// oled
+int pairAminDur;
+int pairAminState;
+unsigned long pairLastUpdate
 
 // Collon
 uint8_t segDisplayCollon;
